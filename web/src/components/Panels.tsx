@@ -123,7 +123,7 @@ export function SignalCard({
           )}
         </div>
       )}
-      {result && <div className="small muted">Reason given: {result.decision.note}.</div>}
+      {result && <div className="small muted">Reason given: {result.decision.note.replace(/\.+$/, "")}.</div>}
       {proposal && (
         <div className="q">
           <div>{proposal.question}</div>

@@ -1,4 +1,20 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+
+/** Width of the chart's box, so the SVG is drawn at its real size and text stays at its real size. */
+function useWidth(fallback = 720) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [w, setW] = useState(fallback);
+  useEffect(() => {
+    if (!ref.current) return;
+    const ro = new ResizeObserver((entries) => {
+      const width = Math.round(entries[0].contentRect.width);
+      if (width > 0) setW(Math.max(320, width));
+    });
+    ro.observe(ref.current);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w] as const;
+}
 
 interface Tip {
   x: number;
@@ -30,9 +46,9 @@ export interface LineSeries {
 /** Lines over an ordinal x axis, y from 0 to 1, direct labels at the end of each line. */
 export function LineChart({ series, xLabels, yLabel, format = (v: number) => v.toFixed(2), height = 280 }: { series: LineSeries[]; xLabels: string[]; yLabel: string; format?: (v: number) => string; height?: number }) {
   const [tip, setTip] = useState<Tip | null>(null);
-  const W = 720;
+  const [ref, W] = useWidth();
   const H = height;
-  const m = { l: 46, r: 150, t: 16, b: 40 };
+  const m = { l: 46, r: W < 560 ? 20 : 200, t: 24, b: 40 };
   const iw = W - m.l - m.r;
   const ih = H - m.t - m.b;
   const x = (i: number) => m.l + (xLabels.length === 1 ? iw / 2 : (i * iw) / (xLabels.length - 1));
@@ -47,8 +63,8 @@ export function LineChart({ series, xLabels, yLabel, format = (v: number) => v.t
     .sort((a, b) => a.y - b.y);
   for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 16) ends[i].y = ends[i - 1].y + 16;
   return (
-    <div className="chart" onMouseLeave={() => setTip(null)}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={yLabel}>
+    <div className="chart" ref={ref} onMouseLeave={() => setTip(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={yLabel}>
         <g className="grid">
           {ticks.map((t) => (
             <line key={t} x1={m.l} x2={m.l + iw} y1={y(t)} y2={y(t)} />
@@ -92,7 +108,7 @@ export function LineChart({ series, xLabels, yLabel, format = (v: number) => v.t
             </g>
           );
         })}
-        {ends.map((e) => (
+        {W >= 560 && ends.map((e) => (
           <g key={e.key}>
             <circle cx={m.l + iw + 14} cy={e.y - 4} r={4} fill={e.color} />
             <text x={m.l + iw + 24} y={e.y} className="label">
@@ -116,15 +132,15 @@ export interface BarRow {
 /** Horizontal bars for one measure; the value is printed at the end of each bar. */
 export function BarChart({ rows, max, format, color = "var(--series-1)", label }: { rows: BarRow[]; max?: number; format: (v: number) => string; color?: string; label: string }) {
   const [tip, setTip] = useState<Tip | null>(null);
-  const W = 720;
+  const [ref, W] = useWidth();
   const rowH = 30;
-  const m = { l: 250, r: 70, t: 6, b: 6 };
+  const m = { l: Math.min(280, W * 0.42), r: 70, t: 6, b: 6 };
   const H = m.t + m.b + rows.length * rowH;
   const top = max ?? Math.max(...rows.map((r) => r.value), 1e-9);
   const iw = W - m.l - m.r;
   return (
-    <div className="chart" onMouseLeave={() => setTip(null)}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
+    <div className="chart" ref={ref} onMouseLeave={() => setTip(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={label}>
         {rows.map((r, i) => {
           const y0 = m.t + i * rowH;
           const w = Math.max(2, (r.value / top) * iw);
@@ -167,9 +183,9 @@ export interface Point {
 /** Quality against cost, cost on a log scale, every point labeled. */
 export function Scatter({ points, xLabel, yLabel, formatX, formatY }: { points: Point[]; xLabel: string; yLabel: string; formatX: (v: number) => string; formatY: (v: number) => string }) {
   const [tip, setTip] = useState<Tip | null>(null);
-  const W = 720;
+  const [ref, W] = useWidth();
   const H = 320;
-  const m = { l: 52, r: 30, t: 20, b: 46 };
+  const m = { l: 52, r: 110, t: 24, b: 46 };
   const iw = W - m.l - m.r;
   const ih = H - m.t - m.b;
   const xs = points.map((p) => Math.max(p.x, 1e-5));
@@ -181,8 +197,8 @@ export function Scatter({ points, xLabel, yLabel, formatX, formatY }: { points: 
   const yTicks = [0, 0.25, 0.5, 0.75, 1];
   const xTicks = Array.from({ length: span + 1 }, (_, i) => 10 ** (lo + i));
   return (
-    <div className="chart" onMouseLeave={() => setTip(null)}>
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${yLabel} against ${xLabel}`}>
+    <div className="chart" ref={ref} onMouseLeave={() => setTip(null)}>
+      <svg viewBox={`0 0 ${W} ${H}`} width={W} height={H} role="img" aria-label={`${yLabel} against ${xLabel}`}>
         <g className="grid">
           {yTicks.map((t) => (
             <line key={t} x1={m.l} x2={m.l + iw} y1={y(t)} y2={y(t)} />
