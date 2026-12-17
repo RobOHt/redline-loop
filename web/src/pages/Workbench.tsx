@@ -93,12 +93,14 @@ export function Workbench({ matterId }: { matterId?: string }) {
               ))}
             </select>
           </label>
-          <button className="btn" onClick={() => go(MATTERS[(allIndex + MATTERS.length - 1) % MATTERS.length].id)} aria-label="Previous matter">
-            ←
-          </button>
-          <button className="btn" onClick={() => go(MATTERS[(allIndex + 1) % MATTERS.length].id)} aria-label="Next matter">
-            →
-          </button>
+          <span className="pager">
+            <button className="btn" onClick={() => go(MATTERS[(allIndex + MATTERS.length - 1) % MATTERS.length].id)} aria-label="Previous matter">
+              ←
+            </button>
+            <button className="btn" onClick={() => go(MATTERS[(allIndex + 1) % MATTERS.length].id)} aria-label="Next matter">
+              →
+            </button>
+          </span>
           {summary.data && (
             <label className="field" style={{ minWidth: 280 }}>
               Agent run

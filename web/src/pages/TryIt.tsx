@@ -236,7 +236,15 @@ function LiveRun() {
       setStatus(null);
     } catch (e) {
       setStatus(null);
-      setError((e as Error).message);
+      const msg = (e as Error).message;
+      const hint = /401|invalid x-api-key|authentication/i.test(msg)
+        ? "The provider rejected the key. Check that it is a valid key for the provider selected."
+        : /429|rate/i.test(msg)
+          ? "The provider is rate limiting this key. Wait a minute and try again."
+          : /fetch|network/i.test(msg)
+            ? "The request did not reach the provider. Check your connection or try the other provider."
+            : null;
+      setError(hint ? `${hint} (${msg})` : msg);
     }
   };
 

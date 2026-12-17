@@ -952,3 +952,42 @@ details.raw summary {
   font-size: 14px;
   padding: 6px 0;
 }
+
+/* Small screens ------------------------------------------------------------ */
+
+.nav {
+  scrollbar-width: none;
+}
+.nav::-webkit-scrollbar {
+  display: none;
+}
+@media (max-width: 720px) {
+  .topbar-inner {
+    height: auto;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    padding: 10px 16px 8px;
+  }
+  .topbar .spacer,
+  .topbar .gh {
+    display: none;
+  }
+  .nav {
+    width: 100%;
+    margin: 0 -6px;
+  }
+  .page {
+    padding: 20px 14px 60px;
+  }
+  h1,
+  .hero h1 {
+    font-size: 26px;
+  }
+  .metric-strip {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+.pager {
+  display: inline-flex;
+  gap: 6px;
+}
