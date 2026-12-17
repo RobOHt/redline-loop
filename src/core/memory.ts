@@ -73,12 +73,21 @@ export function consistent(memory: Assertion, decision: Assertion): boolean {
   return sameAssertion(memory, decision);
 }
 
+/** How the lawyer answered "new standard or this deal only?" for a decision. */
+export type ScopeOf = (d: Decision) => "standing" | "deal";
+
 /** Memory after learning from one matter's lawyer final under a policy. */
-export function learnFromMatter(memory: MemoryItem[], matter: Matter, policy: MemoryPolicy, decisions: Decision[] = matter.decisions): MemoryItem[] {
+export function learnFromMatter(
+  memory: MemoryItem[],
+  matter: Matter,
+  policy: MemoryPolicy,
+  decisions: Decision[] = matter.decisions,
+  scopeOf: ScopeOf = (d) => d.scope,
+): MemoryItem[] {
   if (policy === "frozen") return memory;
   let m = memory;
   for (const d of decisions) {
-    if (policy === "naive" || d.scope === "standing") m = upsertStanding(m, matter, d);
+    if (policy === "naive" || scopeOf(d) === "standing") m = upsertStanding(m, matter, d);
     else m = addException(m, matter, d);
   }
   return m;
@@ -88,13 +97,14 @@ export function learnFromMatter(memory: MemoryItem[], matter: Matter, policy: Me
  * Memory each matter would see if the client's earlier matters had been learned
  * under the policy. Returns a map from matter id to the memory before that matter.
  */
-export function memoryTimeline(client: Client, matters: Matter[], policy: MemoryPolicy): Map<string, MemoryItem[]> {
+export function memoryTimeline(client: Client, matters: Matter[], policy: MemoryPolicy, scopeOf?: ScopeOf): Map<string, MemoryItem[]> {
   const ordered = matters.filter((x) => x.client === client.id).sort((a, b) => a.date.localeCompare(b.date));
   const out = new Map<string, MemoryItem[]>();
   let memory = client.seedMemory;
   for (const matter of ordered) {
     out.set(matter.id, memory);
-    memory = learnFromMatter(memory, matter, policy);
+    memory = learnFromMatter(memory, matter, policy, matter.decisions, scopeOf);
   }
+  out.set(`${client.id}:after`, memory);
   return out;
 }

@@ -177,6 +177,7 @@ const n1Original: Clause[] = [
 const n1: Matter = {
   id: "northstar-1-vela",
   client: "northstar",
+  clientName: "Northstar",
   title: "Vela Analytics MSA",
   documentType: "MSA",
   counterparty: "Vela Analytics",
@@ -219,6 +220,7 @@ const n2Original: Clause[] = [
 const n2: Matter = {
   id: "northstar-2-harbor",
   client: "northstar",
+  clientName: "Northstar",
   title: "Harbor Health Cloud MSA",
   documentType: "MSA",
   counterparty: "Harbor Health Cloud",
@@ -265,6 +267,7 @@ const n3Original: Clause[] = [
 const n3: Matter = {
   id: "northstar-3-kestrel",
   client: "northstar",
+  clientName: "Northstar",
   title: "Kestrel Systems MSA",
   documentType: "MSA",
   counterparty: "Kestrel Systems",
@@ -313,6 +316,7 @@ const n4Original: Clause[] = [
 const n4: Matter = {
   id: "northstar-4-orbit",
   client: "northstar",
+  clientName: "Northstar",
   title: "Orbit Payments MSA",
   documentType: "MSA",
   counterparty: "Orbit Payments",
@@ -374,6 +378,7 @@ const h1Original: Clause[] = [
 const h1: Matter = {
   id: "halden-1-corvid",
   client: "halden",
+  clientName: "Halden Bio",
   title: "Corvid Therapeutics mutual NDA",
   documentType: "NDA",
   counterparty: "Corvid Therapeutics",
@@ -408,6 +413,7 @@ const h2Original: Clause[] = [
 const h2: Matter = {
   id: "halden-2-lakeshore",
   client: "halden",
+  clientName: "Halden Bio",
   title: "Lakeshore University NDA",
   documentType: "NDA",
   counterparty: "Lakeshore University",
@@ -445,6 +451,7 @@ const h3Original: Clause[] = [
 const h3: Matter = {
   id: "halden-3-meridian",
   client: "halden",
+  clientName: "Halden Bio",
   title: "Meridian CRO NDA",
   documentType: "NDA",
   counterparty: "Meridian Clinical Research",
@@ -480,6 +487,7 @@ const h4Original: Clause[] = [
 const h4: Matter = {
   id: "halden-4-atlas",
   client: "halden",
+  clientName: "Halden Bio",
   title: "Atlas Diagnostics NDA",
   documentType: "NDA",
   counterparty: "Atlas Diagnostics",
@@ -520,6 +528,7 @@ const q1Original: Clause[] = [
 const q1: Matter = {
   id: "quarry-1-granite",
   client: "quarry",
+  clientName: "Quarry Robotics",
   title: "Granite Foods pilot agreement",
   documentType: "Pilot Agreement",
   counterparty: "Granite Foods",
@@ -556,6 +565,7 @@ const q2Original: Clause[] = [
 const q2: Matter = {
   id: "quarry-2-brightline",
   client: "quarry",
+  clientName: "Quarry Robotics",
   title: "Brightline Logistics purchase agreement",
   documentType: "Purchase Agreement",
   counterparty: "Brightline Logistics",
@@ -594,6 +604,7 @@ const q3Original: Clause[] = [
 const q3: Matter = {
   id: "quarry-3-summit",
   client: "quarry",
+  clientName: "Quarry Robotics",
   title: "Summit Pharmacy pilot agreement",
   documentType: "Pilot Agreement",
   counterparty: "Summit Pharmacy",
@@ -640,6 +651,7 @@ const q4Original: Clause[] = [
 const q4: Matter = {
   id: "quarry-4-pioneer",
   client: "quarry",
+  clientName: "Quarry Robotics",
   title: "Pioneer Grocers purchase agreement",
   documentType: "Purchase Agreement",
   counterparty: "Pioneer Grocers",

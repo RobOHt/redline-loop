@@ -32,6 +32,14 @@ describe("redline diff", () => {
     }
   });
 
+  it("strikes a whole spelled number, parenthesis included", () => {
+    const changes = redlineDiff("in the preceding twelve (12) months.", "in the preceding six (6) months.").filter((s) => s.type !== "equal");
+    expect(changes).toEqual([
+      { type: "delete", text: "twelve (12)" },
+      { type: "insert", text: "six (6)" },
+    ]);
+  });
+
   it("measures redline size in words", () => {
     expect(redlineSize("gives ninety (90) days", "gives thirty (30) days")).toBe(4);
     expect(redlineSize("same", "same")).toBe(0);

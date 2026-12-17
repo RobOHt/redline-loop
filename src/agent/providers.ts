@@ -33,14 +33,9 @@ export interface ModelResponse {
 
 export type ModelCaller = (spec: ModelSpec, req: ModelRequest) => Promise<ModelResponse>;
 
-export class ModelError extends Error {
-  constructor(
-    message: string,
-    readonly kind: "refusal" | "truncated" | "http" | "parse",
-  ) {
-    super(message);
-  }
-}
+import { ModelError } from "./errors";
+
+export { ModelError };
 
 export function anthropicCaller(apiKey: string, opts: { browser?: boolean } = {}): ModelCaller {
   const client = new Anthropic({ apiKey, dangerouslyAllowBrowser: opts.browser ?? false, maxRetries: 3 });

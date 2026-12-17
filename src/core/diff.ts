@@ -81,13 +81,32 @@ function cleanup(ops: Op[]): Op[] {
   return coalesce(out);
 }
 
+const opens = (tokens: string[]) => tokens.filter((t) => t === "(").length - tokens.filter((t) => t === ")").length;
+
+/**
+ * "twelve (12) months" against "six (6) months" shares the closing parenthesis,
+ * which leaves "twelve (12" struck. Pull a shared ")" into a change that opened
+ * a parenthesis on both sides, so the strike covers "twelve (12)".
+ */
+function closeParens(ops: Op[]): Op[] {
+  for (let i = 0; i + 2 < ops.length; i++) {
+    const [d, n, e] = [ops[i], ops[i + 1], ops[i + 2]];
+    if (d.type === "delete" && n.type === "insert" && e.type === "equal" && e.tokens[0] === ")" && opens(d.tokens) > 0 && opens(n.tokens) > 0) {
+      d.tokens.push(")");
+      n.tokens.push(")");
+      e.tokens.shift();
+    }
+  }
+  return ops.filter((op) => op.tokens.length > 0);
+}
+
 export function redlineDiff(oldText: string, newText: string): Segment[] {
   if (oldText === newText) return oldText ? [{ type: "equal", text: oldText }] : [];
   const a = tokenize(oldText);
   const b = tokenize(newText);
   const raw = diffArrays(a, b);
   const ops: Op[] = raw.map((c) => ({ type: c.added ? "insert" : c.removed ? "delete" : "equal", tokens: c.value }));
-  return cleanup(coalesce(ops)).map((op) => ({ type: op.type, text: op.tokens.join("") }));
+  return closeParens(cleanup(coalesce(ops))).map((op) => ({ type: op.type, text: op.tokens.join("") }));
 }
 
 /** Words inserted plus words deleted: the size of a redline. */

@@ -195,7 +195,7 @@ export function buildSignals(matter: Matter, results: DecisionResult[], unreques
       : false;
     const base = { matterId: matter.id, clause: d.clause, feature, decisionId: d.id, from: r.agentValue, to: r.lawyerValue };
     if (d.explicit) {
-      signals.push({ ...base, id: nextId("sig"), type: "instruction", memoryId: cover?.id, summary: `${matter.lawyer} asked to remember: ${describeAssertion(d.assertion)}.` });
+      signals.push({ ...base, id: nextId("sig"), type: "instruction", memoryId: cover?.id, summary: `${matter.lawyer} asked to remember this for future ${matter.clientName ?? matter.client} matters.` });
       continue;
     }
     if (r.outcome === "matched") continue;
@@ -206,14 +206,14 @@ export function buildSignals(matter: Matter, results: DecisionResult[], unreques
         type: "override",
         memoryId: cover.id,
         from: memoryValue(cover) ?? r.agentValue,
-        summary: `${matter.lawyer} overrode ${cover.id} ("${cover.text}") in clause ${d.clause}: ${describeAssertion(d.assertion)}.`,
+        summary: `${matter.lawyer} overrode ${cover.id} ("${cover.text}") in §${d.clause}.`,
       });
     } else if (cover && r.outcome === "missed") {
-      signals.push({ ...base, id: nextId("sig"), type: "ignored-memory", memoryId: cover.id, summary: `Memory ${cover.id} covered clause ${d.clause} but the draft did not apply it (${describeAssertion(cover.assertion)}).` });
+      signals.push({ ...base, id: nextId("sig"), type: "ignored-memory", memoryId: cover.id, summary: `Memory ${cover.id} ("${cover.text}") covered §${d.clause}, and the draft did not apply it.` });
     } else if (cover && r.outcome === "conflict") {
-      signals.push({ ...base, id: nextId("sig"), type: "ignored-memory", memoryId: cover.id, summary: `The draft took a different position than memory ${cover.id} in clause ${d.clause}.` });
+      signals.push({ ...base, id: nextId("sig"), type: "ignored-memory", memoryId: cover.id, summary: `The draft took a different position from memory ${cover.id} ("${cover.text}") in §${d.clause}.` });
     } else {
-      signals.push({ ...base, id: nextId("sig"), type: "new-decision", summary: `${matter.lawyer} decided something memory does not cover, in clause ${d.clause}: ${describeAssertion(d.assertion)}.` });
+      signals.push({ ...base, id: nextId("sig"), type: "new-decision", summary: `${matter.lawyer} made a decision in §${d.clause} that memory does not cover.` });
     }
   }
   for (const u of unrequested) {
@@ -226,7 +226,7 @@ export function buildSignals(matter: Matter, results: DecisionResult[], unreques
       memoryId: u.agentRefs[0],
       from: u.agentValue,
       to: u.originalValue,
-      summary: `The draft changed ${featureLabel(u.feature).toLowerCase()} in clause ${u.clause} from ${formatValue(u.feature, u.originalValue)} to ${formatValue(u.feature, u.agentValue)}, and ${matter.lawyer} put it back.`,
+      summary: `The draft changed the ${featureLabel(u.feature).toLowerCase()} in §${u.clause}, and ${matter.lawyer} put the counterparty's term back.`,
     });
   }
   return signals;
@@ -255,7 +255,6 @@ export function buildProposals(matter: Matter, signals: Signal[], results: Decis
     }
     const target = s.memoryId ? mem.get(s.memoryId) : undefined;
     const provenance = { how: (s.type === "instruction" ? "lawyer chat" : "lawyer edit") as "lawyer chat" | "lawyer edit", source: matter.title, clause: d.clause, by: matter.lawyer, date: matter.date };
-    const text = d.note && d.note.length < 120 ? d.note.replace(/\.$/, "") : describeAssertion(d.assertion);
     const id = nextMemoryId(matter.client, memory, offset++);
     const proposed: MemoryItem = {
       id,
@@ -278,12 +277,13 @@ export function buildProposals(matter: Matter, signals: Signal[], results: Decis
       status: "active",
       matterId: matter.id,
     };
+    const who = matter.clientName ?? matter.client;
     const question =
       s.type === "override"
-        ? `${matter.lawyer} changed ${featureLabel(d.assertion.kind === "feature" ? d.assertion.feature : "").toLowerCase() || "this term"} against ${target?.id} ("${target?.text}"). Is "${describeAssertion(d.assertion)}" the new standard for ${matter.client}, or only for ${matter.counterparty}? Reason given: ${text}.`
+        ? `Is "${describeAssertion(d.assertion)}" ${who}'s new standard, replacing ${target?.id}, or only for ${matter.counterparty}?`
         : s.type === "instruction"
-          ? `${matter.lawyer} asked to remember "${describeAssertion(d.assertion)}" for future matters.`
-          : `${matter.lawyer} decided "${describeAssertion(d.assertion)}" with no memory behind it. Keep it for future ${matter.client} matters, or only for ${matter.counterparty}?`;
+          ? `${matter.lawyer} asked to remember "${describeAssertion(d.assertion)}" for future ${who} matters.`
+          : `Memory had nothing on this. Should future ${who} matters also get "${describeAssertion(d.assertion)}", or was it only for ${matter.counterparty}?`;
     out.push({ id: `prop:${s.id}`, signalId: s.id, action: s.type === "override" ? "update" : "add", question, proposed, exception, targetMemoryId: target?.id });
   }
   return out;

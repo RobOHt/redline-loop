@@ -10,7 +10,8 @@ import type { AgentDraft, AgentEdit, AuditFinding, Clause } from "../core/types"
 import { markupAudit } from "../core/audit";
 import { normalize } from "../core/text";
 import type { ModelSpec } from "./models";
-import { ModelError, type ChatMessage, type ModelCaller, type ModelResponse } from "./providers";
+import { ModelError } from "./errors";
+import type { ChatMessage, ModelCaller, ModelResponse } from "./providers";
 import { auditFixPrompt, systemPrompt, userPrompt, type AgentInput, type MemoryMode } from "./prompt";
 import { RewriteOutput, SpanOutput, extractJson, outputJsonSchema, type EditTool } from "./schema";
 

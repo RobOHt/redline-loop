@@ -21,23 +21,9 @@ import { runAgent, variantById } from "../agent/agent";
 import { runRulesAgent } from "../agent/rules";
 import { MODELS, modelByKey, type ModelSpec } from "../agent/models";
 import { anthropicCaller, openRouterCaller, type ModelCaller, type ModelRequest, type ModelResponse } from "../agent/providers";
+import type { RunConfig, RunFile } from "../core/results";
 
-export interface RunConfig {
-  id: string;
-  experiment: "baseline" | "context" | "tool" | "models" | "loop";
-  variant: string;
-  model: string;
-  policy: MemoryPolicy;
-  repeat: number;
-}
-
-export interface RunFile {
-  config: RunConfig;
-  startedAt: string;
-  finishedAt: string;
-  drafts: AgentDraft[];
-  errors: { matterId: string; error: string }[];
-}
+export type { RunConfig, RunFile };
 
 const ROOT = process.cwd();
 const RUNS = join(ROOT, "results", "runs");

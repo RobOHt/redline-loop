@@ -11,43 +11,11 @@ import { CLIENTS, MATTERS, buildDataset } from "../data/dataset";
 import { applicableMemory, memoryCompliance, markupAudit } from "../core/audit";
 import { compareMatter, summarizeMetrics } from "../core/compare";
 import { memoryTimeline } from "../core/memory";
-import type { MatterMetrics } from "../core/types";
-import type { RunFile } from "./run-experiments";
+import type { MatterScore, RunFile, RunSummary } from "../core/results";
 
 const ROOT = process.cwd();
 const RUNS = join(ROOT, "results", "runs");
 const OUT = join(ROOT, "web", "public", "data");
-
-export interface MatterScore {
-  matterId: string;
-  client: string;
-  index: number;
-  metrics: MatterMetrics;
-  compliance: { passed: number; total: number };
-  draftingFindings: number;
-  auditFixed: number;
-  costUsd: number;
-  latencyMs: number;
-  calls: number;
-  rejectedEdits: number;
-}
-
-export interface RunSummary {
-  id: string;
-  experiment: string;
-  variant: string;
-  model: string;
-  policy: string;
-  repeat: number;
-  summary: ReturnType<typeof summarizeMetrics>;
-  compliance: { passed: number; total: number };
-  costUsd: number;
-  latencyMs: number;
-  meanLatencyMs: number;
-  calls: number;
-  errors: { matterId: string; error: string }[];
-  matters: MatterScore[];
-}
 
 export function scoreRun(run: RunFile): RunSummary {
   const timelines = new Map(CLIENTS.map((c) => [c.id, memoryTimeline(c, MATTERS, run.config.policy)]));

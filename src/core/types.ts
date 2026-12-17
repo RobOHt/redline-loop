@@ -82,6 +82,8 @@ export interface Decision {
 export interface Matter {
   id: string;
   client: string;
+  /** Display name of the client, e.g. "Halden Bio". */
+  clientName: string;
   title: string;
   documentType: DocumentType;
   counterparty: string;
