@@ -397,7 +397,8 @@ export function extractFromDocument(
       if (v === true) return { value: true, clause: c.id };
       if (v === false && !seenFalse) seenFalse = c.id;
     }
-    return seenFalse ? { value: false, clause: seenFalse } : { value: null };
+    // Wording that appears nowhere is absent: a document with no residuals clause has no residuals.
+    return { value: false, clause: seenFalse };
   }
   for (const c of ordered) {
     if (c !== preferred && !f.appliesTo(c)) continue;
@@ -445,11 +446,12 @@ export function evaluateAssertion(clauses: Clause[], a: Assertion, preferClause?
     const c = clauses.find((x) => x.id === clause);
     return { pass: satisfies(a.op, a.value, value), actual: value, clause, evidence: c?.text };
   }
+  // The wording counts wherever it appears; the hint only says where to look first.
   const pattern = new RegExp(a.pattern, "i");
   const hint = a.clauseHint ? new RegExp(a.clauseHint, "i") : null;
-  const scope = hint ? clauses.filter((c) => hint.test(c.heading) || hint.test(c.text)) : clauses;
-  const search = scope.length ? scope : clauses;
-  const hit = search.find((c) => pattern.test(c.text));
+  const preferred = preferClause ? clauses.filter((c) => c.id === preferClause) : [];
+  const hinted = hint ? clauses.filter((c) => hint.test(c.heading) || hint.test(c.text)) : [];
+  const hit = [...preferred, ...hinted, ...clauses].find((c) => pattern.test(c.text));
   return { pass: Boolean(hit) === a.expect, actual: Boolean(hit), clause: hit?.id, evidence: hit?.text };
 }
 

@@ -167,8 +167,10 @@ describe("document level evaluation", () => {
   it("finds a feature in the clause it applies to", () => {
     expect(extractFromDocument(doc, "auto_renewal")).toEqual({ value: true, clause: "3" });
   });
-  it("treats presence features as true if any clause has the wording", () => {
+  it("treats presence features as true if any clause has the wording, and false when none does", () => {
     expect(extractFromDocument(doc, "trade_secrets_indefinite").value).toBe(true);
+    expect(extractFromDocument(doc, "residuals").value).toBe(false);
+    expect(evaluateAssertion(doc, { kind: "feature", feature: "residuals", op: "eq", value: false }).pass).toBe(true);
   });
   it("evaluates feature and phrase assertions", () => {
     expect(evaluateAssertion(doc, { kind: "feature", feature: "confidentiality_years", op: "gte", value: 5 }).pass).toBe(false);

@@ -35,7 +35,7 @@ export type FeatureValue = number | boolean | string;
  */
 export type Assertion =
   | { kind: "feature"; feature: string; op: "eq" | "lte" | "gte"; value: FeatureValue }
-  | { kind: "phrase"; label: string; pattern: string; clauseHint?: string; expect: boolean };
+  | { kind: "phrase"; label: string; pattern: string; clauseHint?: string; expect: boolean; /** Clause library wording that satisfies it. */ example?: string };
 
 export type MemoryKind = "preference" | "requirement" | "instruction" | "exception";
 

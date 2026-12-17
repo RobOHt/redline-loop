@@ -425,7 +425,7 @@ const h2: Matter = {
     {
       id: "h2-reverse",
       clause: "7",
-      assertion: { kind: "phrase", label: "No reverse engineering of materials", pattern: "(?:shall|will|may)\\s+not\\s+(?:attempt\\s+to\\s+)?reverse[\\s-]+engineer", expect: true },
+      assertion: { kind: "phrase", label: "No reverse engineering of materials", pattern: "(?:shall|will|may)\\s+not\\s+(?:attempt\\s+to\\s+)?reverse[\\s-]+engineer", clauseHint: "licen[cs]e|materials", expect: true, example: noReverseEngineering.trim() },
       scope: "standing",
       note: "Halden ships samples and assay materials, so recipients may not reverse engineer them",
     },
@@ -616,7 +616,7 @@ const q3: Matter = {
     {
       id: "q3-safety",
       clause: "6",
-      assertion: { kind: "phrase", label: "Customer may not modify the robots' safety systems", pattern: "(?:not|never)\\s+(?:modify|alter|disable|bypass|tamper)[^.]{0,60}safety", expect: true },
+      assertion: { kind: "phrase", label: "Customer may not modify the robots' safety systems", pattern: "(?:not|never)\\s+(?:modify|alter|disable|bypass|tamper)[^.]{0,60}safety", clauseHint: "customer obligations|obligations", expect: true, example: safety.trim() },
       scope: "standing",
       note: "Customers may not modify, disable or bypass safety systems",
     },
